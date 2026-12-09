@@ -389,16 +389,14 @@ const COPIES_EACH = 1;
 const LOCK_HASH = "66e14caf732823bb1729a63d8c86c80c1869e96320e8063fd3ff0859db7f2d88";
 const LOCK_HINT = "Enter our secret code";
 
-/* Redeeming sends an email automatically (Web3Forms). Paste the access key from web3forms.com here. */
-const EMAIL_ACCESS_KEY = "PASTE_KEY_HERE";
+/* Redeeming sends an email automatically (FormSubmit). */
+const NOTIFY_EMAIL = "harmanjoththind@gmail.com";
 
-/* Redeeming opens WhatsApp with this message so he can send it to you */
-const REDEEM_MESSAGE = title => `I'm redeeming my "${title}" coupon! 🎟️❤️`;
 
 const LETTERS = [
-  { when: "you miss me", msg: "Close your eyes and think about our last hug.\nI'm probably missing you right now too.\nWe'll be together again soon, I promise." },
+  { when: "you miss me", msg: "Call me, I'm just a phone call away.\nOr put home in Google Maps\nand meet me there, muglo bacha 🙂" },
   { when: "you've had a bad day", msg: "Hey you. Bad days don't last, but we do.\nGo get a snack, put on something comfy,\nand call me. I'm on your side, always." },
-  { when: "you're stressed", msg: "You've handled every hard thing so far.\nThis one too.\nAnd when it's done, coffee's on me." },
+  { when: "you're stressed", msg: "You've handled every hard thing so far.\nThis one too.\nAnd when it's done, snack on me hahaha." },
   { when: "you want to know how much I love you", msg: "More than I can fit in a letter.\nMore than all the balloons on the home screen.\nMore every single day." }
 ];
 /* ======================================= */
@@ -508,23 +506,24 @@ function startBalloons() {
 
 /* ---------- coupons ---------- */
 function sendRedeemEmail(c) {
-  if (!EMAIL_ACCESS_KEY || EMAIL_ACCESS_KEY === "PASTE_KEY_HERE") return;
   const when = new Date().toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   try {
-    fetch("https://api.web3forms.com/submit", {
+    fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
-        access_key: EMAIL_ACCESS_KEY,
-        subject: "🎟️ Coupon redeemed: " + c.title,
-        from_name: "For You ❤️",
-        message: "He just redeemed \"" + c.title + "\" on " + when + ".\n\n" + c.detail
+        _subject: "🎟️ Coupon redeemed: " + c.title,
+        _template: "box",
+        _captcha: "false",
+        Coupon: c.title,
+        Details: c.detail,
+        When: when
       })
     }).catch(() => {});
   } catch (e) {}
 }
 
-let redeemed = store.get("bday-redeemed-v2", {});
+let redeemed = store.get("bday-redeemed-v3", {});
 let asking = null;
 const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
@@ -556,29 +555,13 @@ function renderCoupons() {
       stamp.className = "stamp";
       stamp.innerHTML = "REDEEMED<small></small>";
       stamp.querySelector("small").textContent = fmtDate(used);
-      const msg = REDEEM_MESSAGE(c.title);
-      const wa = document.createElement("a");
-      wa.className = "btn";
-      wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
-      wa.target = "_blank";
-      wa.rel = "noopener";
-      wa.textContent = "Send it to me";
-      const cp = document.createElement("button");
-      cp.type = "button";
-      cp.className = "btn ghost";
-      cp.textContent = "Copy message";
-      cp.onclick = () => {
-        const done = () => { cp.textContent = "Copied!"; };
-        const fallback = () => { cp.textContent = msg; };
-        try { navigator.clipboard.writeText(msg).then(done, fallback); } catch (e) { fallback(); }
-      };
-      actions.append(stamp, wa, cp);
+      actions.append(stamp);
       body.append(h, p, actions);
     } else if (asking === i) {
       const q = document.createElement("span"); q.className = "ask"; q.textContent = "Use it now?";
       const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn"; yes.textContent = "Yes, redeem";
       const no = document.createElement("button"); no.type = "button"; no.className = "btn ghost"; no.textContent = "Not yet";
-      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; sendRedeemEmail(c); store.set("bday-redeemed-v2", redeemed); renderCoupons(); };
+      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; sendRedeemEmail(c); store.set("bday-redeemed-v3", redeemed); renderCoupons(); };
       no.onclick = () => { asking = null; renderCoupons(); };
       actions.append(q, yes, no);
       body.append(h, p, actions);
@@ -596,7 +579,7 @@ function renderCoupons() {
 }
 
 /* ---------- letters ---------- */
-let opened = store.get("bday-opened-v2", {});
+let opened = store.get("bday-opened-v3", {});
 const overlay = document.getElementById("overlay");
 let lastFocus = null;
 
@@ -623,7 +606,7 @@ function openLetter(i) {
   overlay.hidden = false;
   document.getElementById("closeLetter").focus();
   opened[i] = true;
-  store.set("bday-opened-v2", opened);
+  store.set("bday-opened-v3", opened);
   renderLetters();
 }
 function closeLetter() {
