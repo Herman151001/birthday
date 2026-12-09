@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For You ❤️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="For You ❤️">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffe4ec">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: one-screen phone app with three views (home / coupons / letters) and a fixed bottom tab bar. Single committed look: pink sky, berry ink, sunny accents. */
+:root {
+  --sky: #ffe4ec;
+  --sky-deep: #ffc9d9;
+  --paper: #fffaf6;
+  --berry: #8a1046;
+  --berry-soft: #b8436f;
+  --heart: #ff3d7f;
+  --sun: #ffc93c;
+  --mint: #4fc3a1;
+  --line: #f3b6c9;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hand: "Caveat", "Comic Sans MS", cursive;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%) fixed;
+  background-color: var(--sky);
+  color: var(--berry);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; }
+
+/* floating hearts layer */
+#hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.fheart { position: absolute; bottom: -40px; animation: floatUp linear infinite; opacity: .55; }
+.fheart svg { display: block; width: 100%; height: 100%; }
+@keyframes floatUp {
+  0% { transform: translate(0, 0) rotate(-10deg); opacity: 0; }
+  10% { opacity: .6; }
+  50% { transform: translate(24px, -55vh) rotate(10deg); }
+  100% { transform: translate(-16px, -115vh) rotate(-8deg); opacity: 0; }
+}
+
+main {
+  position: relative; z-index: 1;
+  max-width: 560px; margin: 0 auto;
+  padding-block: 20px calc(110px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.view { display: flex; flex-direction: column; gap: 20px; }
+
+/* HOME */
+.hero { text-align: center; display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.eyebrow { font-weight: 800; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--berry-soft); }
+h1 {
+  font-family: var(--display); font-weight: 400; margin: 0;
+  font-size: clamp(44px, 13vw, 76px); line-height: .95; text-wrap: balance;
+  color: var(--heart);
+  text-shadow: 3px 3px 0 var(--berry);
+}
+h1 span { display: block; color: var(--sun); text-shadow: 3px 3px 0 var(--berry); }
+.sub { margin: 6px auto 0; max-width: 34ch; font-weight: 600; }
+
+.sky {
+  position: relative; height: 330px; border-radius: 28px;
+  background: radial-gradient(circle at 30% 20%, #fff 0%, #fff5f8 45%, #ffe0ea 100%);
+  border: 3px solid var(--berry);
+  box-shadow: 6px 6px 0 var(--berry);
+  overflow: hidden; touch-action: manipulation;
+}
+.sky-hint {
+  position: absolute; left: 0; right: 0; bottom: 12px; text-align: center;
+  font-family: var(--hand); font-size: 22px; color: var(--berry-soft); pointer-events: none;
+}
+.popcount {
+  position: absolute; top: 10px; right: 12px; z-index: 3;
+  background: var(--sun); border: 2px solid var(--berry); border-radius: 99px;
+  padding: 2px 10px; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.balloon {
+  position: absolute; bottom: -120px; width: 64px; height: 120px;
+  border: 0; background: none; padding: 0;
+  animation: rise linear forwards;
+}
+.balloon .b-body {
+  width: 64px; height: 78px; border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+  background: var(--c); border: 3px solid var(--berry);
+  position: relative;
+}
+.balloon .b-body::after {
+  content: ""; position: absolute; left: 14px; top: 12px; width: 12px; height: 20px;
+  border-radius: 50%; background: rgba(255,255,255,.55); transform: rotate(20deg);
+}
+.balloon .b-knot { width: 12px; height: 8px; margin: -2px auto 0; background: var(--c); border: 2px solid var(--berry); border-radius: 3px 3px 6px 6px; }
+.balloon .b-string { width: 2px; height: 34px; margin: 0 auto; background: var(--berry); opacity: .7; }
+@keyframes rise {
+  0% { transform: translate(0, 0) rotate(-4deg); }
+  25% { transform: translate(10px, -120px) rotate(4deg); }
+  50% { transform: translate(-8px, -240px) rotate(-3deg); }
+  75% { transform: translate(8px, -360px) rotate(3deg); }
+  100% { transform: translate(0, -480px) rotate(0deg); }
+}
+.burst { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.burst i {
+  position: absolute; width: 10px; height: 10px; border-radius: 2px;
+  background: var(--c); animation: fly .7s ease-out forwards;
+}
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
+.pop-word {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 2;
+  font-family: var(--display); font-size: 26px; color: var(--heart);
+  text-shadow: 2px 2px 0 var(--berry); animation: popword .8s ease-out forwards;
+}
+@keyframes popword { 0% { scale: .4; opacity: 0; } 30% { scale: 1.15; opacity: 1; } 100% { scale: 1; translate: 0 -30px; opacity: 0; } }
+
+.note {
+  background: var(--paper); border: 3px solid var(--berry); border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--berry); padding: 16px 18px;
+  font-family: var(--hand); font-size: 26px; line-height: 1.2; text-align: center;
+  min-height: 70px; display: grid; place-items: center;
+}
+.cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cta {
+  border: 3px solid var(--berry); border-radius: 20px; padding: 16px 12px;
+  background: var(--sun); box-shadow: 4px 4px 0 var(--berry);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: transform .12s, box-shadow .12s;
+}
+.cta:nth-child(2) { background: var(--mint); }
+.cta:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--berry); }
+.cta b { font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.1; }
+.cta small { font-weight: 700; font-size: 13px; }
+
+/* SECTION HEADERS */
+.vhead { display: flex; flex-direction: column; gap: 4px; }
+h2 {
+  font-family: var(--display); font-weight: 400; margin: 0;
+  font-size: clamp(34px, 9vw, 46px); line-height: 1; color: var(--heart);
+  text-shadow: 2px 2px 0 var(--berry); text-wrap: balance;
+}
+.vhead p { margin: 0; font-weight: 600; max-width: 42ch; }
+.tally { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--berry-soft); }
+
+/* COUPONS */
+.coupons { display: flex; flex-direction: column; gap: 16px; }
+.coupon {
+  position: relative; display: grid; grid-template-columns: 74px 1fr; min-height: 112px;
+  background: var(--paper); border: 3px solid var(--berry); border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--berry); overflow: hidden;
+}
+.coupon .stub {
+  background: var(--c); border-right: 3px dashed var(--berry);
+  display: grid; place-items: center; padding: 8px 4px;
+  font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-align: center; line-height: 1.1;
+}
+.coupon .stub span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.coupon .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.coupon h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; }
+.coupon p { margin: 0; font-size: 14px; color: var(--berry-soft); }
+.coupon .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.btn {
+  border: 2px solid var(--berry); border-radius: 99px; padding: 6px 16px;
+  background: var(--heart); color: #fff; font-weight: 800; font-size: 14px;
+  box-shadow: 2px 2px 0 var(--berry);
+}
+.btn.ghost { background: var(--paper); color: var(--berry); }
+.btn.sun { background: var(--sun); color: var(--berry); }
+.coupon .ask { font-weight: 800; font-size: 14px; align-self: center; }
+.coupon.used h3, .coupon.used p { opacity: .45; }
+.copytag { font-size: 12px; font-weight: 800; color: var(--berry-soft); white-space: nowrap; }
+a.btn { text-decoration: none; display: inline-block; }
+.stamp {
+  position: relative; align-self: center; rotate: -8deg; margin-right: 4px;
+  border: 3px solid var(--heart); color: var(--heart); border-radius: 8px;
+  padding: 2px 10px; font-family: var(--display); font-size: 20px; letter-spacing: .06em;
+  background: rgba(255,250,246,.85); text-align: center; line-height: 1.1;
+  animation: stampIn .35s cubic-bezier(.2,1.6,.4,1);
+}
+.stamp small { display: block; font-family: var(--body); font-weight: 800; font-size: 10px; letter-spacing: .04em; }
+@keyframes stampIn { from { scale: 2.2; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* LETTERS */
+.envelopes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.env {
+  position: relative; aspect-ratio: 4 / 3; max-width: 100%;
+  border: 3px solid var(--berry); border-radius: 14px; background: var(--c);
+  box-shadow: 4px 4px 0 var(--berry); padding: 0; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: center;
+  transition: transform .15s;
+}
+.env:hover { transform: translateY(-3px) rotate(-1deg); }
+.env::before {
+  content: ""; position: absolute; left: -3px; right: -3px; top: -3px; height: 58%;
+  background: var(--paper); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 3px solid var(--berry); opacity: .9;
+}
+.env .seal {
+  position: absolute; left: 50%; top: 46%; translate: -50% -50%;
+  width: 34px; height: 34px; color: var(--heart);
+}
+.env.opened .seal { color: var(--berry-soft); opacity: .5; }
+.env .label {
+  position: relative; width: 100%; padding: 6px 8px 10px;
+  font-family: var(--hand); font-weight: 700; font-size: 21px; line-height: 1.05; text-align: center;
+}
+.env .read { position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+/* letter modal */
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: rgba(138, 16, 70, .45);
+  display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.letter {
+  width: min(100%, 460px); max-height: 80vh; overflow-y: auto;
+  background: var(--paper) repeating-linear-gradient(180deg, transparent 0 37px, var(--line) 37px 38px);
+  border: 3px solid var(--berry); border-radius: 18px; box-shadow: 6px 6px 0 var(--berry);
+  padding: 22px 24px 20px; animation: unfold .4s cubic-bezier(.2,1.3,.4,1);
+  display: flex; flex-direction: column; gap: 10px;
+}
+@keyframes unfold { from { transform: translateY(30px) rotate(-3deg) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.letter .when { font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--berry-soft); }
+.letter .msg { font-family: var(--hand); font-size: 27px; line-height: 38px; white-space: pre-line; }
+.letter .sign { font-family: var(--hand); font-size: 27px; text-align: right; color: var(--heart); font-weight: 700; }
+.letter .btn { align-self: center; }
+
+/* tab bar */
+nav.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--paper); border-top: 3px solid var(--berry);
+}
+nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+nav.tabs a {
+  text-decoration: none; color: var(--berry); text-align: center;
+  border-radius: 14px; padding: 6px 4px; font-weight: 800; font-size: 13px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+nav.tabs a svg { width: 24px; height: 24px; }
+nav.tabs a[aria-current="page"] { background: var(--sky-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fheart, .balloon, .burst i, .pop-word, .stamp, .letter { animation: none !important; }
+  .fheart { display: none; }
+}
+</style>
+
+<div id="hearts" aria-hidden="true"></div>
+
+<main>
+  <!-- HOME -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="eyebrow">Pop the balloons for a surprise</div>
+      <h1>Happy Birthday <span>Love</span></h1>
+      <p class="sub">Then go spend your coupons. You've earned every one.</p>
+    </div>
+
+    <div class="sky" id="sky" aria-label="Balloons to pop. Tap a balloon to pop it.">
+      <div class="popcount" id="popcount">0 popped</div>
+      <div class="sky-hint" id="skyHint">tap a balloon!</div>
+    </div>
+
+    <div class="note" id="note" aria-live="polite">Every balloon has a secret in it…</div>
+
+    <div class="cta-row">
+      <a class="cta" href="#coupons" style="text-decoration:none;color:inherit"><b>Redeem a coupon</b><small>Tap to see your gifts</small></a>
+      <a class="cta" href="#letters" style="text-decoration:none;color:inherit"><b>Open when…</b><small>Letters for later</small></a>
+    </div>
+  </section>
+
+  <!-- COUPONS -->
+  <section class="view" id="view-coupons" hidden>
+    <div class="vhead">
+      <h2>Your Coupons</h2>
+      <p>You get two of each. When you want one, tap Redeem, then tap “Send it to me” so I know.</p>
+      <div class="tally" id="tally"></div>
+    </div>
+    <div class="coupons" id="couponList"></div>
+  </section>
+
+  <!-- LETTERS -->
+  <section class="view" id="view-letters" hidden>
+    <div class="vhead">
+      <h2>Open When…</h2>
+      <p>Little letters for different days. Only open one when it's true.</p>
+    </div>
+    <div class="envelopes" id="envList"></div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="letter" role="dialog" aria-modal="true" aria-labelledby="letterWhen">
+    <div class="when" id="letterWhen"></div>
+    <div class="msg" id="letterMsg"></div>
+    <div class="sign">Love you, always ♥</div>
+    <button class="btn" id="closeLetter" type="button">Fold it back up</button>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="inner">
+    <a href="#home" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="6" ry="7" fill="none"/><path d="M12 16v6"/></svg>
+      Home
+    </a>
+    <a href="#coupons" data-tab="coupons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M9 7v12" stroke-dasharray="2 2"/></svg>
+      Coupons
+    </a>
+    <a href="#letters" data-tab="letters">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      Open when
+    </a>
+  </div>
+</nav>
+
+<script>
+/* ===== Edit these to make it yours ===== */
+const POP_MESSAGES = [
+  "Lovlu ♥",
+  "Meri Jaan",
+  "Bubu",
+  "Gommu",
+  "Meri Sohni Chidi",
+  "I love you",
+  "My favourite person, always.",
+  "Thank you for being you.",
+  "You + me = my happy place.",
+  "You are the best",
+  "I am so proud of you",
+  "You are my favourite person in the world"
+];
+
+const COUPON_TYPES = [
+  { title: "Win one argument", detail: "Show me this and you're automatically right. No discussion.", tag: "WINNER" },
+  { title: "Late night from work", detail: "Stay late at work and I won't complain. Not even a little.", tag: "LATE PASS" },
+  { title: "A massage", detail: "Back, shoulders, or feet. Your choice.", tag: "RELAX" },
+  { title: "Spend time with me", detail: "Haha. Phones away, just us.", tag: "US TIME" },
+  { title: "Anything you want for a day", detail: "Whatever you ask, I'll do it. All day long.", tag: "YOUR DAY" }
+];
+const COPIES_EACH = 2;
+
+/* Redeeming opens WhatsApp with this message so he can send it to you */
+const REDEEM_MESSAGE = title => `I'm redeeming my "${title}" coupon! 🎟️❤️`;
+
+const LETTERS = [
+  { when: "you miss me", msg: "Close your eyes and think about our last hug.\nI'm probably missing you right now too.\nWe'll be together again soon, I promise." },
+  { when: "you've had a bad day", msg: "Hey you. Bad days don't last, but we do.\nGo get a snack, put on something comfy,\nand call me. I'm on your side, always." },
+  { when: "you need a laugh", msg: "Remember that time we couldn't stop laughing\nand neither of us could explain why?\nYeah. You're stuck with me forever." },
+  { when: "you can't sleep", msg: "Breathe in slowly. Breathe out.\nYou did enough today.\nI'm proud of you. Goodnight, my love." },
+  { when: "you're stressed", msg: "You've handled every hard thing so far.\nThis one too.\nAnd when it's done, coffee's on me." },
+  { when: "you want to know how much I love you", msg: "More than I can fit in a letter.\nMore than all the balloons on the home screen.\nMore every single day." }
+];
+/* ======================================= */
+
+const COUPONS = COUPON_TYPES.flatMap(c => Array.from({ length: COPIES_EACH }, (_, k) => ({ ...c, copy: k + 1 })));
+const COLORS = ["#ff3d7f", "#ffc93c", "#4fc3a1", "#7fb7ff", "#c58bff", "#ff8a5c"];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* safe storage: the app still works if the browser blocks it */
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+};
+
+const heartSVG = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${c}" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
+
+/* ---------- floating hearts ---------- */
+function spawnHearts() {
+  if (reduceMotion) return;
+  const layer = document.getElementById("hearts");
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement("div");
+    h.className = "fheart";
+    const size = 14 + Math.random() * 26;
+    h.style.width = h.style.height = size + "px";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDuration = 9 + Math.random() * 10 + "s";
+    h.style.animationDelay = -Math.random() * 18 + "s";
+    h.innerHTML = heartSVG(i % 3 === 0 ? "#ffc93c" : "#ff3d7f");
+    layer.appendChild(h);
+  }
+}
+
+/* ---------- balloons ---------- */
+const sky = document.getElementById("sky");
+const note = document.getElementById("note");
+const popcountEl = document.getElementById("popcount");
+let pops = 0;
+let lastMsg = -1;
+function randomMessage() {
+  let i;
+  do { i = Math.floor(Math.random() * POP_MESSAGES.length); } while (i === lastMsg && POP_MESSAGES.length > 1);
+  lastMsg = i;
+  return POP_MESSAGES[i];
+}
+
+function makeBalloon(staticIndex) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "balloon";
+  b.setAttribute("aria-label", "Pop balloon");
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  b.style.setProperty("--c", color);
+  b.innerHTML = '<div class="b-body"></div><div class="b-knot"></div><div class="b-string"></div>';
+  const w = sky.clientWidth || 320;
+  if (reduceMotion) {
+    b.style.left = (12 + staticIndex * ((w - 90) / 4)) + "px";
+    b.style.bottom = (60 + (staticIndex % 2) * 70) + "px";
+  } else {
+    b.style.left = Math.random() * (w - 70) + "px";
+    b.style.animationDuration = 6 + Math.random() * 4 + "s";
+    b.addEventListener("animationend", () => { b.remove(); makeBalloon(); });
+  }
+  b.addEventListener("click", e => popBalloon(b, color));
+  sky.appendChild(b);
+}
+
+function popBalloon(b, color) {
+  const sr = sky.getBoundingClientRect();
+  const br = b.querySelector(".b-body").getBoundingClientRect();
+  const x = br.left - sr.left + br.width / 2;
+  const y = br.top - sr.top + br.height / 2;
+  b.remove();
+
+  const burst = document.createElement("div");
+  burst.className = "burst";
+  burst.style.left = x + "px";
+  burst.style.top = y + "px";
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("i");
+    const ang = (Math.PI * 2 * i) / 14;
+    const dist = 40 + Math.random() * 40;
+    p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    p.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+    p.style.setProperty("--c", i % 2 ? color : COLORS[i % COLORS.length]);
+    burst.appendChild(p);
+  }
+  sky.appendChild(burst);
+  const word = document.createElement("div");
+  word.className = "pop-word";
+  word.textContent = "POP!";
+  word.style.left = x + "px";
+  word.style.top = y + "px";
+  sky.appendChild(word);
+  setTimeout(() => { burst.remove(); word.remove(); }, 900);
+
+  pops++;
+  popcountEl.textContent = pops + " popped";
+  note.textContent = randomMessage();
+  document.getElementById("skyHint").hidden = true;
+
+  setTimeout(() => makeBalloon(Math.floor(Math.random() * 5)), reduceMotion ? 400 : 250);
+}
+
+function startBalloons() {
+  for (let i = 0; i < 5; i++) {
+    if (reduceMotion) makeBalloon(i);
+    else setTimeout(() => makeBalloon(), i * 900);
+  }
+}
+
+/* ---------- coupons ---------- */
+let redeemed = store.get("bday-redeemed-v2", {});
+let asking = null;
+const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+function renderCoupons() {
+  const list = document.getElementById("couponList");
+  list.innerHTML = "";
+  COUPONS.forEach((c, i) => {
+    const used = redeemed[i];
+    const card = document.createElement("article");
+    card.className = "coupon" + (used ? " used" : "");
+    card.style.setProperty("--c", COLORS[i % COLORS.length]);
+
+    const stub = document.createElement("div");
+    stub.className = "stub";
+    const stubText = document.createElement("span");
+    stubText.textContent = c.tag;
+    stub.appendChild(stubText);
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const h = document.createElement("h3"); h.textContent = c.title;
+    const copyTag = document.createElement("span"); copyTag.className = "copytag"; copyTag.textContent = c.copy + " of " + COPIES_EACH;
+    h.append(" ", copyTag);
+    const p = document.createElement("p"); p.textContent = c.detail;
+    const actions = document.createElement("div"); actions.className = "actions";
+
+    if (used) {
+      const stamp = document.createElement("div");
+      stamp.className = "stamp";
+      stamp.innerHTML = "REDEEMED<small></small>";
+      stamp.querySelector("small").textContent = fmtDate(used);
+      const msg = REDEEM_MESSAGE(c.title);
+      const wa = document.createElement("a");
+      wa.className = "btn";
+      wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+      wa.target = "_blank";
+      wa.rel = "noopener";
+      wa.textContent = "Send it to me";
+      const cp = document.createElement("button");
+      cp.type = "button";
+      cp.className = "btn ghost";
+      cp.textContent = "Copy message";
+      cp.onclick = () => {
+        const done = () => { cp.textContent = "Copied!"; };
+        const fallback = () => { cp.textContent = msg; };
+        try { navigator.clipboard.writeText(msg).then(done, fallback); } catch (e) { fallback(); }
+      };
+      actions.append(stamp, wa, cp);
+      body.append(h, p, actions);
+    } else if (asking === i) {
+      const q = document.createElement("span"); q.className = "ask"; q.textContent = "Use it now?";
+      const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn"; yes.textContent = "Yes, redeem";
+      const no = document.createElement("button"); no.type = "button"; no.className = "btn ghost"; no.textContent = "Not yet";
+      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; store.set("bday-redeemed-v2", redeemed); renderCoupons(); };
+      no.onclick = () => { asking = null; renderCoupons(); };
+      actions.append(q, yes, no);
+      body.append(h, p, actions);
+    } else {
+      const r = document.createElement("button"); r.type = "button"; r.className = "btn sun"; r.textContent = "Redeem";
+      r.onclick = () => { asking = i; renderCoupons(); };
+      actions.append(r);
+      body.append(h, p, actions);
+    }
+    card.append(stub, body);
+    list.appendChild(card);
+  });
+  const usedCount = Object.keys(redeemed).length;
+  document.getElementById("tally").textContent = (COUPONS.length - usedCount) + " of " + COUPONS.length + " left to use";
+}
+
+/* ---------- letters ---------- */
+let opened = store.get("bday-opened", {});
+const overlay = document.getElementById("overlay");
+let lastFocus = null;
+
+function renderLetters() {
+  const list = document.getElementById("envList");
+  list.innerHTML = "";
+  LETTERS.forEach((l, i) => {
+    const env = document.createElement("button");
+    env.type = "button";
+    env.className = "env" + (opened[i] ? " opened" : "");
+    env.style.setProperty("--c", COLORS[(i + 2) % COLORS.length]);
+    env.setAttribute("aria-label", "Open when " + l.when);
+    env.innerHTML = '<span class="seal">' + heartSVG("currentColor") + '</span><span class="label"></span>' + (opened[i] ? '<span class="read">read</span>' : "");
+    env.querySelector(".label").textContent = "…" + l.when;
+    env.onclick = () => openLetter(i);
+    list.appendChild(env);
+  });
+}
+
+function openLetter(i) {
+  lastFocus = document.activeElement;
+  document.getElementById("letterWhen").textContent = "Open when " + LETTERS[i].when;
+  document.getElementById("letterMsg").textContent = LETTERS[i].msg;
+  overlay.hidden = false;
+  document.getElementById("closeLetter").focus();
+  opened[i] = true;
+  store.set("bday-opened", opened);
+  renderLetters();
+}
+function closeLetter() {
+  overlay.hidden = true;
+  if (lastFocus) lastFocus.focus();
+}
+document.getElementById("closeLetter").onclick = closeLetter;
+overlay.addEventListener("click", e => { if (e.target === overlay) closeLetter(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) closeLetter(); });
+
+/* ---------- routing ---------- */
+const VIEWS = ["home", "coupons", "letters"];
+function route() {
+  const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  VIEWS.forEach(v => { document.getElementById("view-" + v).hidden = v !== name; });
+  document.querySelectorAll("nav.tabs a").forEach(a => {
+    if (a.dataset.tab === name) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+spawnHearts();
+renderCoupons();
+renderLetters();
+route();
+startBalloons();
+</script>
+
+</body>
+</html>
