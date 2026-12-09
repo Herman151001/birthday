@@ -1,20 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>For You ❤️</title>
+<!doctype html><html><head><meta charset="utf-8"><title>For You ❤️</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="For You ❤️">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffe4ec">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap">
 <style>
@@ -90,11 +84,6 @@ h1 span { display: block; color: var(--sun); text-shadow: 3px 3px 0 var(--berry)
 .sky-hint {
   position: absolute; left: 0; right: 0; bottom: 12px; text-align: center;
   font-family: var(--hand); font-size: 22px; color: var(--berry-soft); pointer-events: none;
-}
-.popcount {
-  position: absolute; top: 10px; right: 12px; z-index: 3;
-  background: var(--sun); border: 2px solid var(--berry); border-radius: 99px;
-  padding: 2px 10px; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums;
 }
 .balloon {
   position: absolute; bottom: -120px; width: 64px; height: 120px;
@@ -243,6 +232,31 @@ a.btn { text-decoration: none; display: inline-block; }
 .letter .sign { font-family: var(--hand); font-size: 27px; text-align: right; color: var(--heart); font-weight: 700; }
 .letter .btn { align-self: center; }
 
+/* lock screen */
+.lock {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+}
+.lock-card {
+  width: min(100%, 360px); background: var(--paper); border: 3px solid var(--berry);
+  border-radius: 24px; box-shadow: 6px 6px 0 var(--berry); padding: 26px 22px 22px;
+  display: flex; flex-direction: column; gap: 12px; text-align: center;
+}
+.lock-card .lock-heart { width: 54px; height: 54px; margin: 0 auto; color: var(--heart); }
+.lock-card h2 { font-size: 34px; }
+.lock-card p { margin: 0; font-weight: 600; }
+.lock-card input {
+  font: inherit; font-size: 20px; font-weight: 800; text-align: center; color: var(--berry);
+  border: 3px solid var(--berry); border-radius: 14px; padding: 10px 12px; background: #fff; width: 100%;
+}
+.lock-card input:focus { outline: 3px solid var(--heart); outline-offset: 2px; }
+.lock-card .btn { font-size: 17px; padding: 10px 16px; }
+.lock-err { min-height: 1.5em; font-weight: 800; color: var(--heart); }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+body.locked main, body.locked nav.tabs, body.locked #hearts { visibility: hidden; }
+
 /* tab bar */
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
@@ -264,6 +278,17 @@ nav.tabs a[aria-current="page"] { background: var(--sky-deep); }
 }
 </style>
 
+<div class="lock" id="lock">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <svg class="lock-heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>
+    <h2>Just for you</h2>
+    <p id="lockHint"></p>
+    <input id="lockInput" type="password" inputmode="numeric" autocapitalize="none" spellcheck="false" aria-label="Secret code" placeholder="Secret code">
+    <div class="lock-err" id="lockErr" aria-live="polite"></div>
+    <button class="btn" type="submit">Unlock ♥</button>
+  </form>
+</div>
+
 <div id="hearts" aria-hidden="true"></div>
 
 <main>
@@ -276,7 +301,6 @@ nav.tabs a[aria-current="page"] { background: var(--sky-deep); }
     </div>
 
     <div class="sky" id="sky" aria-label="Balloons to pop. Tap a balloon to pop it.">
-      <div class="popcount" id="popcount">0 popped</div>
       <div class="sky-hint" id="skyHint">tap a balloon!</div>
     </div>
 
@@ -292,7 +316,7 @@ nav.tabs a[aria-current="page"] { background: var(--sky-deep); }
   <section class="view" id="view-coupons" hidden>
     <div class="vhead">
       <h2>Your Coupons</h2>
-      <p>You get two of each. When you want one, tap Redeem, then tap “Send it to me” so I know.</p>
+      <p>When you want one, just tap Redeem and I’ll find out right away.</p>
       <div class="tally" id="tally"></div>
     </div>
     <div class="coupons" id="couponList"></div>
@@ -358,7 +382,15 @@ const COUPON_TYPES = [
   { title: "Spend time with me", detail: "Haha. Phones away, just us.", tag: "US TIME" },
   { title: "Anything you want for a day", detail: "Whatever you ask, I'll do it. All day long.", tag: "YOUR DAY" }
 ];
-const COPIES_EACH = 2;
+const COPIES_EACH = 1;
+
+/* Secret code: only a scrambled fingerprint (SHA-256) of the code is stored, not the code itself.
+   Spaces and capital letters are ignored when checking. */
+const LOCK_HASH = "66e14caf732823bb1729a63d8c86c80c1869e96320e8063fd3ff0859db7f2d88";
+const LOCK_HINT = "Enter our secret code";
+
+/* Redeeming sends an email automatically (Web3Forms). Paste the access key from web3forms.com here. */
+const EMAIL_ACCESS_KEY = "PASTE_KEY_HERE";
 
 /* Redeeming opens WhatsApp with this message so he can send it to you */
 const REDEEM_MESSAGE = title => `I'm redeeming my "${title}" coupon! 🎟️❤️`;
@@ -366,8 +398,6 @@ const REDEEM_MESSAGE = title => `I'm redeeming my "${title}" coupon! 🎟️❤�
 const LETTERS = [
   { when: "you miss me", msg: "Close your eyes and think about our last hug.\nI'm probably missing you right now too.\nWe'll be together again soon, I promise." },
   { when: "you've had a bad day", msg: "Hey you. Bad days don't last, but we do.\nGo get a snack, put on something comfy,\nand call me. I'm on your side, always." },
-  { when: "you need a laugh", msg: "Remember that time we couldn't stop laughing\nand neither of us could explain why?\nYeah. You're stuck with me forever." },
-  { when: "you can't sleep", msg: "Breathe in slowly. Breathe out.\nYou did enough today.\nI'm proud of you. Goodnight, my love." },
   { when: "you're stressed", msg: "You've handled every hard thing so far.\nThis one too.\nAnd when it's done, coffee's on me." },
   { when: "you want to know how much I love you", msg: "More than I can fit in a letter.\nMore than all the balloons on the home screen.\nMore every single day." }
 ];
@@ -405,8 +435,6 @@ function spawnHearts() {
 /* ---------- balloons ---------- */
 const sky = document.getElementById("sky");
 const note = document.getElementById("note");
-const popcountEl = document.getElementById("popcount");
-let pops = 0;
 let lastMsg = -1;
 function randomMessage() {
   let i;
@@ -465,8 +493,6 @@ function popBalloon(b, color) {
   sky.appendChild(word);
   setTimeout(() => { burst.remove(); word.remove(); }, 900);
 
-  pops++;
-  popcountEl.textContent = pops + " popped";
   note.textContent = randomMessage();
   document.getElementById("skyHint").hidden = true;
 
@@ -481,6 +507,23 @@ function startBalloons() {
 }
 
 /* ---------- coupons ---------- */
+function sendRedeemEmail(c) {
+  if (!EMAIL_ACCESS_KEY || EMAIL_ACCESS_KEY === "PASTE_KEY_HERE") return;
+  const when = new Date().toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  try {
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: EMAIL_ACCESS_KEY,
+        subject: "🎟️ Coupon redeemed: " + c.title,
+        from_name: "For You ❤️",
+        message: "He just redeemed \"" + c.title + "\" on " + when + ".\n\n" + c.detail
+      })
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 let redeemed = store.get("bday-redeemed-v2", {});
 let asking = null;
 const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -504,7 +547,7 @@ function renderCoupons() {
     body.className = "body";
     const h = document.createElement("h3"); h.textContent = c.title;
     const copyTag = document.createElement("span"); copyTag.className = "copytag"; copyTag.textContent = c.copy + " of " + COPIES_EACH;
-    h.append(" ", copyTag);
+    if (COPIES_EACH > 1) h.append(" ", copyTag);
     const p = document.createElement("p"); p.textContent = c.detail;
     const actions = document.createElement("div"); actions.className = "actions";
 
@@ -535,7 +578,7 @@ function renderCoupons() {
       const q = document.createElement("span"); q.className = "ask"; q.textContent = "Use it now?";
       const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn"; yes.textContent = "Yes, redeem";
       const no = document.createElement("button"); no.type = "button"; no.className = "btn ghost"; no.textContent = "Not yet";
-      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; store.set("bday-redeemed-v2", redeemed); renderCoupons(); };
+      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; sendRedeemEmail(c); store.set("bday-redeemed-v2", redeemed); renderCoupons(); };
       no.onclick = () => { asking = null; renderCoupons(); };
       actions.append(q, yes, no);
       body.append(h, p, actions);
@@ -553,7 +596,7 @@ function renderCoupons() {
 }
 
 /* ---------- letters ---------- */
-let opened = store.get("bday-opened", {});
+let opened = store.get("bday-opened-v2", {});
 const overlay = document.getElementById("overlay");
 let lastFocus = null;
 
@@ -580,7 +623,7 @@ function openLetter(i) {
   overlay.hidden = false;
   document.getElementById("closeLetter").focus();
   opened[i] = true;
-  store.set("bday-opened", opened);
+  store.set("bday-opened-v2", opened);
   renderLetters();
 }
 function closeLetter() {
@@ -604,12 +647,41 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+}
+const normalize = v => v.toLowerCase().replace(/\s+/g, "");
+function unlock() {
+  document.getElementById("lock").remove();
+  document.body.classList.remove("locked");
+  startBalloons();
+}
+function setupLock() {
+  if (store.get("bday-unlocked", false) === LOCK_HASH) { unlock(); return; }
+  document.getElementById("lockHint").textContent = LOCK_HINT;
+  const input = document.getElementById("lockInput");
+  const err = document.getElementById("lockErr");
+  const card = document.getElementById("lockForm");
+  setTimeout(() => input.focus(), 50);
+  card.addEventListener("submit", async e => {
+    e.preventDefault();
+    let ok = false;
+    try { ok = (await sha256(normalize(input.value))) === LOCK_HASH; } catch (x) {}
+    if (ok) { store.set("bday-unlocked", LOCK_HASH); unlock(); }
+    else {
+      err.textContent = "Not quite… try again ♥";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      input.select();
+    }
+  });
+}
+
 spawnHearts();
 renderCoupons();
 renderLetters();
 route();
-startBalloons();
+setupLock();
 </script>
 
-</body>
-</html>
+</body></html>
