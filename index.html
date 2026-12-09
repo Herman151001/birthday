@@ -507,7 +507,7 @@ function startBalloons() {
 /* ---------- coupons ---------- */
 /* Emails that couldn't be sent (no signal, or the email service is down) are saved
    and retried automatically every time the app opens, comes back online, or every 2 minutes. */
-let outbox = store.get("bday-outbox", []);
+let outbox = store.get("bday-outbox-v2", []);
 let flushing = false;
 async function postEmail(item) {
   const res = await fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
@@ -534,21 +534,21 @@ async function flushOutbox() {
       try { ok = await postEmail(outbox[0]); } catch (e) {}
       if (!ok) break;
       outbox.shift();
-      store.set("bday-outbox", outbox);
+      store.set("bday-outbox-v2", outbox);
     }
   } finally { flushing = false; }
 }
 function sendRedeemEmail(c) {
   const when = new Date().toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   outbox.push({ title: c.title, detail: c.detail, when });
-  store.set("bday-outbox", outbox);
+  store.set("bday-outbox-v2", outbox);
   flushOutbox();
 }
 window.addEventListener("online", flushOutbox);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) flushOutbox(); });
 setInterval(flushOutbox, 120000);
 
-let redeemed = store.get("bday-redeemed-v3", {});
+let redeemed = store.get("bday-redeemed-v4", {});
 let asking = null;
 const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
@@ -586,7 +586,7 @@ function renderCoupons() {
       const q = document.createElement("span"); q.className = "ask"; q.textContent = "Use it now?";
       const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn"; yes.textContent = "Yes, redeem";
       const no = document.createElement("button"); no.type = "button"; no.className = "btn ghost"; no.textContent = "Not yet";
-      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; sendRedeemEmail(c); store.set("bday-redeemed-v3", redeemed); renderCoupons(); };
+      yes.onclick = () => { redeemed[i] = Date.now(); asking = null; sendRedeemEmail(c); store.set("bday-redeemed-v4", redeemed); renderCoupons(); };
       no.onclick = () => { asking = null; renderCoupons(); };
       actions.append(q, yes, no);
       body.append(h, p, actions);
@@ -604,7 +604,7 @@ function renderCoupons() {
 }
 
 /* ---------- letters ---------- */
-let opened = store.get("bday-opened-v3", {});
+let opened = store.get("bday-opened-v4", {});
 const overlay = document.getElementById("overlay");
 let lastFocus = null;
 
@@ -631,7 +631,7 @@ function openLetter(i) {
   overlay.hidden = false;
   document.getElementById("closeLetter").focus();
   opened[i] = true;
-  store.set("bday-opened-v3", opened);
+  store.set("bday-opened-v4", opened);
   renderLetters();
 }
 function closeLetter() {
