@@ -389,8 +389,8 @@ const COPIES_EACH = 1;
 const LOCK_HASH = "66e14caf732823bb1729a63d8c86c80c1869e96320e8063fd3ff0859db7f2d88";
 const LOCK_HINT = "Enter our secret code";
 
-/* Redeeming sends an email automatically (FormSubmit). */
-const NOTIFY_EMAIL = "harmanjoththind@gmail.com";
+/* Redeeming sends an email automatically (FormSubmit). This is the private alias for the inbox, so no email address appears here. */
+const NOTIFY_EMAIL = "4c655eb4d5ce0fd2cc59a0e7ba7869ef";
 
 
 const LETTERS = [
@@ -505,23 +505,48 @@ function startBalloons() {
 }
 
 /* ---------- coupons ---------- */
+/* Emails that couldn't be sent (no signal, or the email service is down) are saved
+   and retried automatically every time the app opens, comes back online, or every 2 minutes. */
+let outbox = store.get("bday-outbox", []);
+let flushing = false;
+async function postEmail(item) {
+  const res = await fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      _subject: "🎟️ Coupon redeemed: " + item.title,
+      _template: "box",
+      _captcha: "false",
+      Coupon: item.title,
+      Details: item.detail,
+      When: item.when
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  return res.ok && String(data.success) === "true";
+}
+async function flushOutbox() {
+  if (flushing || !outbox.length) return;
+  flushing = true;
+  try {
+    while (outbox.length) {
+      let ok = false;
+      try { ok = await postEmail(outbox[0]); } catch (e) {}
+      if (!ok) break;
+      outbox.shift();
+      store.set("bday-outbox", outbox);
+    }
+  } finally { flushing = false; }
+}
 function sendRedeemEmail(c) {
   const when = new Date().toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  try {
-    fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        _subject: "🎟️ Coupon redeemed: " + c.title,
-        _template: "box",
-        _captcha: "false",
-        Coupon: c.title,
-        Details: c.detail,
-        When: when
-      })
-    }).catch(() => {});
-  } catch (e) {}
+  outbox.push({ title: c.title, detail: c.detail, when });
+  store.set("bday-outbox", outbox);
+  flushOutbox();
 }
+window.addEventListener("online", flushOutbox);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flushOutbox(); });
+setInterval(flushOutbox, 120000);
 
 let redeemed = store.get("bday-redeemed-v3", {});
 let asking = null;
@@ -665,6 +690,7 @@ renderCoupons();
 renderLetters();
 route();
 setupLock();
+flushOutbox();
 </script>
 
 </body></html>
